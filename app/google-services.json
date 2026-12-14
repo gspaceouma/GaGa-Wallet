@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "263862793660",
+    "project_id": "gaga-fintech",
+    "storage_bucket": "gaga-fintech.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:263862793660:android:7794cec002fb45e5da27b9",
+        "android_client_info": {
+          "package_name": "gagawallet.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "263862793660-414p1j2m0m8rf9bvga0bfqs70qhli31b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDgP0KYtH91BVU7SBdPTa3UHnKu5RHzwik"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "263862793660-414p1j2m0m8rf9bvga0bfqs70qhli31b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
