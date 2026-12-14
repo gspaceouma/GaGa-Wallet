@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -10,8 +11,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // Preserve the existing native project's application ID pending Play Console confirmation.
-        applicationId = "app.gagafinance.android"
+        // Firebase Android registration and intended Play package ID.
+        applicationId = "gagawallet.app"
         minSdk = 23
         targetSdk = 36
         versionCode = 2
@@ -19,8 +20,9 @@ android {
     }
 
     buildTypes {
+        // Keep the same application ID so the registered Firebase client is
+        // selected for both debug and release variants.
         debug {
-            applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
         release {
@@ -63,10 +65,11 @@ dependencies {
     ksp("androidx.room:room-compiler:2.7.2")
 
     // Firebase client SDKs only. No Admin SDK or privileged credentials in the Android app.
-    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-analytics")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
