@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: android-validation-${{ github.ref }}
+  group: android-validation-v2-${{ github.ref }}
   # Do not cancel an active Gradle build when a later commit is pushed.
   cancel-in-progress: false
 
