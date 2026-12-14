@@ -17,7 +17,7 @@
 - [x] Documented native Firebase registration and credential handling requirements.
 - [x] Kept all displayed balances as explicit demo placeholders; no financial transaction actions are enabled.
 
-## Waiting for owner-provided setup
+## Notifications foundation\n\n- [x] Added Firebase Cloud Messaging Android client dependency.\n- [x] Registered a non-exported Firebase messaging service for push delivery.\n- [ ] Add runtime notification permission onboarding for Android 13 and later.\n- [ ] Register and rotate FCM tokens through an authenticated, rules-protected backend endpoint.\n- [ ] Add trusted server event producers for bill reminders, account/security alerts and user-requested activity notifications.\n- [ ] Test foreground, background, terminated-app delivery, notification taps and token refresh on physical devices.\n\nPush delivery is not active until the Firebase Android app configuration and trusted message sender are configured. The app must not send money movement notifications based solely on client-generated events.\n\n## Waiting for owner-provided setup
 
 - [ ] Confirm the final Google Play application ID. The current `app.gagafinance.android` value is provisional.
 - [ ] Register that exact Android application ID in Firebase project `gaga-fintech` and add its `google-services.json` to the app module.
