@@ -8,7 +8,7 @@
 - [x] Replaced the initial placeholder navigation with native feature entry points and explicit unconnected/empty states.
 - [x] Rebranded the Android shell to GaGa Wallet and retained the supplied dark navy/teal visual direction.
 - [x] Set compile SDK and target SDK to Android 16 / API 36.
-- [x] Disabled cleartext network traffic and Android backup by default.
+- [x] Disabled cleartext network traffic; enabled Android Auto Backup with explicit data inclusion/exclusion rules for the signed-in user’s local Room cache while excluding shared preferences and files (including auth/session storage).
 - [x] Added Android debug-build CI and corrected SDK provisioning so the workflow reaches Gradle.
 - [x] Audited the supplied website source and documented its feature/data model and functional boundaries.
 - [x] Added Firebase Android Authentication and Firestore client SDK dependencies.
@@ -24,11 +24,11 @@
 - [ ] Confirm Firebase Authentication email/password provider is enabled.
 - [ ] Confirm Firestore database configuration and approve a tested, strict ruleset for native clients.
 
-## Remaining implementation
+## Offline storage and Google account backup\n\n- [x] Added Room database, UID-scoped record cache entity, DAO and repository boundary for offline reads and writes.\n- [x] Enabled Android Auto Backup / device transfer for the app database only. Android uses the device backup transport and the Google account configured in Android settings; backup availability depends on device/OEM backup settings.\n- [ ] Add encrypted backup export/restore with user-controlled recovery before offering independent Google Drive backup.\n- [ ] Connect typed Firestore repositories and WorkManager synchronization after strict rules and conflict policy are tested.\n\nThe app does not email financial records or back up Firebase authentication tokens. Android Auto Backup is not an app-level guarantee of continuous cloud sync.\n\n## Remaining implementation
 
 - [ ] Add native sign-in, sign-up, password reset and persistent session UI with loading/error states.
 - [ ] Implement typed Firestore models/repositories for transactions, budgets, loans, assets, goals, bills, wallet records and people ledgers.
-- [ ] Implement encrypted local persistence, offline read cache and safe draft synchronization.
+- [ ] Add application-layer encryption for sensitive local records and safe draft synchronization; Room currently provides structured local persistence, not database encryption.
 - [ ] Add strict Firestore schema validation and automated rules tests.
 - [ ] Design and deploy a trusted server-authoritative double-entry ledger before any money movement.
 - [ ] Implement provider integrations only after verifying licensed partners, API contracts and security requirements.
