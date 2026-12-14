@@ -33,9 +33,12 @@ import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -54,8 +57,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
+import app.gagafinance.android.data.FirebaseClient
+import com.google.firebase.auth.FirebaseUser
 
 private val Navy = Color(0xFF0B1424)
 private val Panel = Color(0xFF142238)
@@ -88,6 +95,95 @@ private val tools = listOf(
 
 @Composable
 private fun GaGaWalletApp() {
+    val context = LocalContext.current
+    var signedInUser by remember { mutableStateOf(FirebaseClient.currentUser(context)) }
+    if (signedInUser == null) {
+        AuthGate(onAuthenticated = { signedInUser = it })
+    } else {
+        WalletShell()
+    }
+}
+
+@Composable
+private fun AuthGate(onAuthenticated: (FirebaseUser) -> Unit) {
+    val context = LocalContext.current
+    val configured = remember { FirebaseClient.isConfigured(context) }
+    var createMode by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(false) }
+
+    Column(
+        Modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 36.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("GaGa Wallet", color = Aqua, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(18.dp))
+        Text(if (createMode) "Create your account" else "Welcome back", color = White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text("Secure access to your personal finance records.", color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = it; error = null },
+            label = { Text("Email address") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it; error = null },
+            label = { Text("Password") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(16.dp))
+        if (!configured) {
+            InfoCard("Firebase setup required", "Register the final Android application ID in Firebase project gaga-fintech and add app/google-services.json. Sign-in remains disabled until the native app configuration is installed.")
+        }
+        error?.let { Text(it, color = Color(0xFFFF8A8A), fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp)) }
+        notice?.let { Text(it, color = Aqua, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp)) }
+        Button(
+            enabled = configured && !loading && email.isNotBlank() && password.isNotBlank(),
+            onClick = {
+                loading = true
+                error = null
+                val complete: (Result<FirebaseUser>) -> Unit = { result ->
+                    loading = false
+                    result.onSuccess(onAuthenticated).onFailure { error = it.message ?: "Authentication failed." }
+                }
+                if (createMode) FirebaseClient.createAccount(context, email, password, complete)
+                else FirebaseClient.signIn(context, email, password, complete)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (loading) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+            else Text(if (createMode) "Create account" else "Sign in")
+        }
+        TextButton(
+            enabled = configured && !loading && email.isNotBlank(),
+            onClick = {
+                loading = true
+                error = null
+                FirebaseClient.sendPasswordReset(context, email) { result ->
+                    loading = false
+                    result.onSuccess { notice = "Password reset email requested." }
+                        .onFailure { error = it.message ?: "Could not request password reset." }
+                }
+            }
+        ) { Text("Forgot password?", color = Aqua) }
+        TextButton(onClick = { createMode = !createMode; error = null; notice = null }) {
+            Text(if (createMode) "Already have an account? Sign in" else "New here? Create an account", color = Muted)
+        }
+        Text("Your records are private to your signed-in account. No transfers or payments are enabled.", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 20.dp))
+    }
+}
+
+@Composable
+private fun WalletShell() {
     val destinations = listOf(
         Destination("Home", Icons.Filled.Home),
         Destination("Activity", Icons.Filled.ReceiptLong),
