@@ -13,7 +13,8 @@ android {
     defaultConfig {
         // Firebase Android registration and intended Play package ID.
         applicationId = "gagawallet.app"
-        minSdk = 23
+        // Firebase Auth 25.x requires Android API 24 or later.
+        minSdk = 24
         targetSdk = 36
         versionCode = 2
         versionName = "0.2.0"
