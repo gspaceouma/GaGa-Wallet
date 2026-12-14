@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,14 +13,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.ShowChart
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -33,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,6 +63,7 @@ private val PanelSoft = Color(0xFF1A2B43)
 private val Aqua = Color(0xFF35D6C5)
 private val Muted = Color(0xFF9AAAC0)
 private val White = Color(0xFFF4F7FB)
+private val DividerColor = Color(0xFF263951)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,6 +73,18 @@ class MainActivity : ComponentActivity() {
 }
 
 private data class Destination(val label: String, val icon: ImageVector)
+private data class WalletTool(val title: String, val detail: String, val icon: ImageVector)
+
+private val tools = listOf(
+    WalletTool("Budgets", "Monthly plans and category limits", Icons.Filled.PieChart),
+    WalletTool("Savings goals", "Track targets and progress", Icons.Filled.Savings),
+    WalletTool("Loans", "Track money lent, borrowed and repayments", Icons.Filled.AccountBalanceWallet),
+    WalletTool("Bills", "Due dates and recurring reminders", Icons.Filled.CalendarMonth),
+    WalletTool("People ledger", "Personal balances with contacts", Icons.Filled.ReceiptLong),
+    WalletTool("Markets", "Manually tracked investments and assets", Icons.Filled.ShowChart),
+    WalletTool("Reports", "Income, expense and ledger summaries", Icons.Filled.PieChart),
+    WalletTool("Settings", "Profile, currency and preferences", Icons.Filled.Tune)
+)
 
 @Composable
 private fun GaGaWalletApp() {
@@ -69,6 +96,7 @@ private fun GaGaWalletApp() {
         Destination("More", Icons.Filled.MoreHoriz)
     )
     var selected by remember { mutableIntStateOf(0) }
+    var selectedTool by remember { mutableStateOf<String?>(null) }
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Navy) {
@@ -79,7 +107,7 @@ private fun GaGaWalletApp() {
                         destinations.forEachIndexed { index, destination ->
                             NavigationBarItem(
                                 selected = selected == index,
-                                onClick = { selected = index },
+                                onClick = { selected = index; selectedTool = null },
                                 icon = { Icon(destination.icon, contentDescription = destination.label) },
                                 label = { Text(destination.label) }
                             )
@@ -89,10 +117,20 @@ private fun GaGaWalletApp() {
             ) { padding ->
                 when (selected) {
                     0 -> Dashboard(Modifier.padding(padding))
-                    1 -> PlaceholderPage("Activity", "Transaction history and statements will appear here.")
-                    2 -> PlaceholderPage("Wallet", "Accounts, balances and supported currencies will appear here.")
-                    3 -> PlaceholderPage("AI insights", "Insights will be available after a trusted data source is connected.")
-                    else -> PlaceholderPage("Financial tools", "Budgets, savings, bills, lending, markets, reports and settings.")
+                    1 -> ActivityPage(Modifier.padding(padding))
+                    2 -> WalletPage(Modifier.padding(padding))
+                    3 -> AiPage(Modifier.padding(padding))
+                    else -> {
+                        if (selectedTool == null) {
+                            MorePage(Modifier.padding(padding)) { selectedTool = it }
+                        } else {
+                            ToolPage(
+                                title = selectedTool.orEmpty(),
+                                modifier = Modifier.padding(padding),
+                                onBack = { selectedTool = null }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -102,45 +140,27 @@ private fun GaGaWalletApp() {
 @Composable
 private fun Dashboard(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxSize().background(Navy).padding(horizontal = 20.dp, vertical = 18.dp),
+        modifier = modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                Text("GaGa Wallet", color = Aqua, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text("Your unified finance space", color = Muted, fontSize = 12.sp)
-            }
-            Surface(color = PanelSoft, shape = RoundedCornerShape(50)) {
-                Text("G", color = Aqua, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
-            }
-        }
-
+        Header()
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Your wallet", color = White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text("A clear view of your finances in one place.", color = Muted, fontSize = 14.sp)
         }
-
-        Card(
-            colors = CardDefaults.cardColors(containerColor = Panel),
-            shape = RoundedCornerShape(24.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("TOTAL BALANCE", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("TOTAL TRACKED BALANCE", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Text("৳ 0.00", color = White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-                Text("Demo value only · connect a verified account for live data", color = Muted, fontSize = 11.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextButton(onClick = {}) { Text("Add money", color = Aqua) }
-                    TextButton(onClick = {}) { Text("Send", color = Aqua) }
+                Text("Preview only · no financial accounts connected", color = Muted, fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatusChip("Demo data")
+                    StatusChip("Offline-ready foundation")
                 }
             }
         }
-
-        Text("Overview", color = White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text("Financial overview", color = White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard("Income", "৳ 0.00", Modifier.weight(1f))
             MetricCard("Expenses", "৳ 0.00", Modifier.weight(1f))
@@ -149,9 +169,94 @@ private fun Dashboard(modifier: Modifier = Modifier) {
             MetricCard("Savings", "৳ 0.00", Modifier.weight(1f))
             MetricCard("Investments", "৳ 0.00", Modifier.weight(1f))
         }
-        Spacer(Modifier.height(2.dp))
-        Text("Preview only. No deposits, transfers or payments are enabled.", color = Muted, fontSize = 11.sp)
+        SectionTitle("Your tools")
+        tools.take(4).forEach { ToolRow(it) {} }
+        Text("Tracked values are not verified bank or mobile-wallet balances. Transfers and payments are not enabled.", color = Muted, fontSize = 11.sp)
     }
+}
+
+@Composable
+private fun Header() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+        Column {
+            Text("GaGa Wallet", color = Aqua, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text("Your personal finance space", color = Muted, fontSize = 12.sp)
+        }
+        Surface(color = PanelSoft, shape = CircleShape) {
+            Text("G", color = Aqua, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
+        }
+    }
+}
+
+@Composable
+private fun ActivityPage(modifier: Modifier = Modifier) {
+    PageColumn(modifier) {
+        PageHeading("Activity", "Transactions and account activity")
+        InfoCard("No activity yet", "Your income and expense records will appear here after you sign in and connect your personal data.")
+        StatusChip("No transactions loaded")
+        Text("The app will distinguish manually recorded entries from verified provider transactions.", color = Muted, fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun WalletPage(modifier: Modifier = Modifier) {
+    PageColumn(modifier) {
+        PageHeading("Wallets & accounts", "Your tracked accounts in one place")
+        InfoCard("Bank accounts", "No bank account connected.")
+        InfoCard("Mobile financial services", "bKash · Nagad · Rocket\nBalances are manual tracking only until verified provider integrations exist.")
+        InfoCard("Cash and other assets", "Add and manage personal records after account sync is implemented.")
+        StatusChip("No live provider connection")
+    }
+}
+
+@Composable
+private fun AiPage(modifier: Modifier = Modifier) {
+    PageColumn(modifier) {
+        PageHeading("AI insights", "Understand your spending patterns")
+        InfoCard("Insights are not ready yet", "The supplied website currently uses local rule-based guidance. Native insights will be based on your own loaded records and clearly identified as estimates.")
+        StatusChip("Waiting for your financial data")
+        Text("No financial recommendations or predictions are generated from placeholder balances.", color = Muted, fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun MorePage(modifier: Modifier = Modifier, onOpen: (String) -> Unit) {
+    Column(modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageHeading("Financial tools", "Manage your personal finance records")
+        tools.forEach { tool -> ToolRow(tool) { onOpen(tool.title) } }
+        Spacer(Modifier.height(4.dp))
+        Text("All tools are personal tracking features. No regulated financial service is represented as active.", color = Muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun ToolPage(title: String, modifier: Modifier = Modifier, onBack: () -> Unit) {
+    val tool = tools.firstOrNull { it.title == title }
+    PageColumn(modifier) {
+        TextButton(onClick = onBack) { Text("‹  All tools", color = Aqua) }
+        PageHeading(title, tool?.detail ?: "GaGa Wallet tool")
+        InfoCard("Setup pending", "This feature is being rebuilt as a native Android module. Your records will be loaded after secure Firebase sign-in and data access are configured.")
+        StatusChip("Not connected")
+        Text("No demo action will change your financial records or balances.", color = Muted, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun PageColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Column(modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+}
+
+@Composable
+private fun PageHeading(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(title, color = White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = Muted, fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String) {
+    Text(title, color = White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
@@ -165,16 +270,36 @@ private fun MetricCard(title: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun PlaceholderPage(title: String, description: String) {
-    Column(
-        Modifier.fillMaxSize().background(Navy).padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+private fun InfoCard(title: String, detail: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, color = White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Text(detail, color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+        }
+    }
+}
+
+@Composable
+private fun ToolRow(tool: WalletTool, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(15.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(13.dp)
     ) {
-        Icon(Icons.Filled.AccountBalanceWallet, contentDescription = null, tint = Aqua)
-        Spacer(Modifier.height(16.dp))
-        Text(title, color = White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
-        Text(description, color = Muted)
+        Surface(color = PanelSoft, shape = RoundedCornerShape(12.dp), modifier = Modifier.size(42.dp)) {
+            Icon(tool.icon, contentDescription = null, tint = Aqua, modifier = Modifier.padding(10.dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(tool.title, color = White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Text(tool.detail, color = Muted, fontSize = 11.sp)
+        }
+        Icon(Icons.Filled.ChevronRight, contentDescription = "Open ${tool.title}", tint = Muted)
+    }
+}
+
+@Composable
+private fun StatusChip(label: String) {
+    Surface(color = PanelSoft, shape = RoundedCornerShape(50)) {
+        Text(label, color = Aqua, fontSize = 10.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp))
     }
 }
