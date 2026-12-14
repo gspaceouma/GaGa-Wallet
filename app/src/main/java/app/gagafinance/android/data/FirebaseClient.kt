@@ -69,8 +69,9 @@ object FirebaseClient {
         }
         auth.createUserWithEmailAndPassword(email.trim(), password)
             .addOnCompleteListener { task ->
-                val user = task.result?.user
-                if (task.isSuccessful && user != null) {
+                // Task.result may throw when the operation failed; only read it on success.
+                val user = if (task.isSuccessful) task.result?.user else null
+                if (user != null) {
                     onComplete(Result.success(user))
                 } else {
                     onComplete(Result.failure(task.exception ?: IllegalStateException("Account creation failed.")))
