@@ -100,7 +100,7 @@ private fun GaGaWalletApp() {
     if (signedInUser == null) {
         AuthGate(onAuthenticated = { signedInUser = it })
     } else {
-        WalletShell()
+        WalletShell(onSignedOut = { signedInUser = null })
     }
 }
 
@@ -183,7 +183,8 @@ private fun AuthGate(onAuthenticated: (FirebaseUser) -> Unit) {
 }
 
 @Composable
-private fun WalletShell() {
+private fun WalletShell(onSignedOut: () -> Unit) {
+    val context = LocalContext.current
     val destinations = listOf(
         Destination("Home", Icons.Filled.Home),
         Destination("Activity", Icons.Filled.ReceiptLong),
@@ -218,7 +219,7 @@ private fun WalletShell() {
                     3 -> AiPage(Modifier.padding(padding))
                     else -> {
                         if (selectedTool == null) {
-                            MorePage(Modifier.padding(padding)) { selectedTool = it }
+                            MorePage(Modifier.padding(padding), onOpen = { selectedTool = it }, onSignOut = { FirebaseClient.signOut(context); onSignedOut() })
                         } else {
                             ToolPage(
                                 title = selectedTool.orEmpty(),
@@ -316,12 +317,13 @@ private fun AiPage(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun MorePage(modifier: Modifier = Modifier, onOpen: (String) -> Unit) {
+private fun MorePage(modifier: Modifier = Modifier, onOpen: (String) -> Unit, onSignOut: () -> Unit) {
     Column(modifier.fillMaxSize().background(Navy).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PageHeading("Financial tools", "Manage your personal finance records")
         tools.forEach { tool -> ToolRow(tool) { onOpen(tool.title) } }
         Spacer(Modifier.height(4.dp))
         Text("All tools are personal tracking features. No regulated financial service is represented as active.", color = Muted, fontSize = 11.sp)
+        Button(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) { Text("Sign out") }
     }
 }
 
