@@ -1,24 +1,30 @@
 # Native Firebase Android setup
 
-This branch uses the Firebase Android client SDKs for Authentication and Cloud Firestore. The app must never contain a Firebase Admin service-account key, private key, service-account JSON, or privileged server credential.
+The native Android client is registered in Firebase project `gaga-fintech` with application ID `gagawallet.app`.
 
-## Required Firebase Console action
+## Android build configuration
 
-1. Open the `gaga-fintech` Firebase project.
-2. Add a new Android app registration for the exact application ID that will be used in Google Play.
-3. The current branch uses `app.gagafinance.android` as a provisional application ID. Confirm it against Play Console before creating the registration; changing the ID after publication would create a different app.
-4. Download the generated `google-services.json`.
-5. Place it at `app/google-services.json` in this repository's development branch. Do not commit any Admin SDK JSON or private key.
-6. Enable Email/Password under Firebase Authentication if that is the intended sign-in method.
-7. Confirm the Firestore database and rules are appropriate for native client access.
+- Root `build.gradle.kts` declares `com.google.gms.google-services` version `4.6.0` with `apply false`.
+- App module `app/build.gradle.kts` applies `com.google.gms.google-services`.
+- Firebase Android BoM is `35.2.0`; Auth, Firestore, Messaging and Analytics use BoM-managed versions.
+- The Firebase client file is stored at `app/google-services.json`.
+- The app's `applicationId` is `gagawallet.app`. The Kotlin/Android `namespace` remains `app.gagafinance.android`; these values serve different purposes and do not need to match.
+- Debug and release variants share the registered application ID so the same Firebase client configuration is selected for both.
+
+## Required Firebase Console checks
+
+1. Confirm the Android app registration in project `gaga-fintech` is `gagawallet.app`.
+2. Confirm Email/Password is enabled under Firebase Authentication if that is the intended sign-in method.
+3. Confirm the Firestore database and its rules are appropriate for native client access.
+4. Configure API-key restrictions and authorized OAuth clients as appropriate for the production application.
 
 ## Current code boundary
 
-- Firebase Auth and Firestore Android client dependencies are declared in `app/build.gradle.kts`.
-- `FirebaseClient` provides email/password sign-in, account creation, password reset, sign-out, and user-UID-scoped collection/profile references.
-- Collection names are allowlisted to the collections present in the supplied website source.
+- Firebase Auth and Firestore Android client SDKs are used; no Admin SDK or privileged server credential is included.
+- `FirebaseClient` provides email/password sign-in, account creation, password reset, sign-out, and UID-scoped collection/profile references.
+- Collection names are allowlisted to collections present in the supplied website source.
 - Firestore Security Rules remain authoritative. A client UID path is not a substitute for validated rules.
-- The app treats Firebase as unconfigured until the native app registration and configuration file are present.
+- Analytics SDK is included, but automatic Analytics collection is disabled in the manifest until an explicit in-app consent flow and privacy disclosure are implemented.
 - No transaction, transfer, payment, card issuance, or spendable-balance mutation is implemented by this client boundary.
 
 ## Remaining Firebase security work
@@ -29,4 +35,4 @@ Financial operations require a separately deployed trusted backend with idempote
 
 ## Credential handling
 
-The previously exposed Admin service-account key has been reported revoked by the project owner. Do not reuse it or upload another private key. If server-side credentials are later required, use a managed runtime identity or a protected secret manager and least-privilege access.
+The previously exposed Admin service-account key has been reported revoked by the project owner. Do not reuse it or upload another private key. The Firebase client configuration file contains app/project identifiers and a client API key, not an Admin private key. Keep API-key restrictions and Firebase Security Rules in place. If server-side credentials are later required, use a managed runtime identity or a protected secret manager and least-privilege access.
