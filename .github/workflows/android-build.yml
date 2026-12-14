@@ -12,7 +12,8 @@ on:
 
 concurrency:
   group: android-validation-${{ github.ref }}
-  cancel-in-progress: true
+  # Do not cancel an active Gradle build when a later commit is pushed.
+  cancel-in-progress: false
 
 permissions:
   contents: read
