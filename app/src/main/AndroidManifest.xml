@@ -10,6 +10,10 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:theme="@style/Theme.GaGaWallet">
+        <!-- Analytics collection remains off until an in-app consent flow is implemented. -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
         <service
             android:name=".notifications.WalletMessagingService"
             android:exported="false">
