@@ -13,6 +13,7 @@
 - [x] Audited the supplied website source and documented its feature/data model and functional boundaries.
 - [x] Added Firebase Android Authentication and Firestore client SDK dependencies.
 - [x] Added a client-only Firebase boundary for email/password sign-in, account creation, password reset, sign-out and UID-scoped Firestore references.
+- [x] Added native sign-in, account creation, password reset and sign-out UI with unconfigured/loading/error states.
 - [x] Documented native Firebase registration and credential handling requirements.
 - [x] Kept all displayed balances as explicit demo placeholders; no financial transaction actions are enabled.
 
