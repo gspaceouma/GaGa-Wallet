@@ -8,6 +8,7 @@
 - [x] Replaced initial placeholder navigation with native feature entry points and explicit unconnected/empty states.
 - [x] Rebranded the Android shell to GaGa Wallet and retained the supplied dark navy/teal visual direction.
 - [x] Set compile SDK and target SDK to Android 16 / API 36.
+- [x] Set minimum supported Android API to 24 to meet Firebase Authentication 25.x requirements.
 - [x] Disabled cleartext network traffic; enabled Android Auto Backup with explicit inclusion/exclusion rules for the signed-in user's local Room cache while excluding shared preferences and files.
 - [x] Added Android debug-build CI and corrected SDK provisioning so the workflow reaches Gradle.
 - [x] Audited the supplied website source and documented its feature/data model and functional boundaries.
@@ -15,7 +16,7 @@
 - [x] Registered Google Services Gradle plugin 4.6.0 and Firebase BoM 35.2.0.
 - [x] Added Firebase client configuration for project `gaga-fintech` and Android application ID `gagawallet.app`.
 - [x] Kept Kotlin namespace `app.gagafinance.android` separate from the application ID.
-- [x] Disabled automatic Analytics collection until an explicit user-consent flow is implemented.
+- [x] Disabled automatic Analytics collection until user consent is implemented.
 - [x] Added a client-only Firebase boundary for email/password sign-in, account creation, password reset, sign-out and UID-scoped Firestore references.
 - [x] Added native sign-in, account creation, password reset and sign-out UI with unconfigured/loading/error states.
 - [x] Kept all displayed balances as explicit demo placeholders; no financial transaction actions are enabled.
