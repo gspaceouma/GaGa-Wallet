@@ -47,8 +47,8 @@ object FirebaseClient {
         }
         auth.signInWithEmailAndPassword(email.trim(), password)
             .addOnCompleteListener { task ->
-                val user = task.result?.user
-                if (task.isSuccessful && user != null) {
+                val user = if (task.isSuccessful) task.result?.user else null
+                if (user != null) {
                     onComplete(Result.success(user))
                 } else {
                     onComplete(Result.failure(task.exception ?: IllegalStateException("Sign-in failed.")))
