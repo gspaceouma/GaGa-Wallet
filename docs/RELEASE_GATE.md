@@ -3,7 +3,7 @@
 This checklist is intentionally strict. A successful Android compile does not establish financial safety or Play readiness.
 
 ## Identity and distribution
-- [ ] Confirm whether `app.gagafinance.android` is the existing Play Console application ID. Application IDs cannot be changed after publication.
+- [ ] Confirm that `gagawallet.app` exactly matches the package name of the intended existing Play Console listing. Firebase Android registration now uses `gagawallet.app`; changing the application ID after publication creates a different Play app and does not update existing installs.
 - [ ] Confirm Play App Signing enrollment and upload-key ownership.
 - [ ] Confirm final store listing name, icon, screenshots, privacy-policy URL and support contact.
 
